@@ -767,3 +767,7 @@ export interface RegistrationDetail {
   studentProfile: StudentProfile;
   consents: Consent[];
 }
+
+// MVP launch contract (docs/09 §6) — kept in its own file so the DTOs stay a
+// verbatim copy of the spec; re-exported here so screens import one place.
+export type * from './mvp-types';

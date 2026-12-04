@@ -55,3 +55,20 @@ export function daysUntil(targetIso: string, fromIso: string): number {
   const target = new Date(`${targetIso}T00:00:00`);
   return Math.round((target.getTime() - from.getTime()) / 86_400_000);
 }
+
+/** Local calendar date as `YYYY-MM-DD` (MVP screens use the real clock, not DEMO_TODAY). */
+export function isoToday(): string {
+  return toIsoDate(new Date());
+}
+
+export function toIsoDate(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+export function addDaysIso(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return toIsoDate(d);
+}
