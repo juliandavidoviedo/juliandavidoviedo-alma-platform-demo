@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CalendarCheck, Flame, Receipt, Wallet, X } from 'lucide-react';
 import {
   api,
@@ -218,6 +219,13 @@ export function StudentHome() {
       <p className="text-sm text-alma-text-muted">Portal del alumno · Julián</p>
       <h1 className="mt-1 font-display text-2xl text-alma-text">Hola, Julián</h1>
       <p className="mt-1 text-xs text-alma-text-muted">Plan: {PROGRAM_LABELS[data.program]}</p>
+      <Link
+        to="/student/cuenta"
+        className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-alma-gold underline-offset-4 hover:underline"
+      >
+        <Receipt className="h-4 w-4" aria-hidden="true" />
+        Ver mi estado de cuenta
+      </Link>
 
       {/* Balance — the dominant metric */}
       <Card elevated className="mt-6 text-center">
