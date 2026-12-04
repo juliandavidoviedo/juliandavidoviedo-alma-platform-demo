@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import {
   api,
+  APP_MODE,
   CATEGORY_LABELS,
   CLASS_RESTORATION_LABELS,
   CLASS_STATUS_LABELS,
@@ -66,6 +67,7 @@ import { Button } from '../../components/ui/Button';
 import { StatTile } from '../../components/ui/StatTile';
 import { ActionFeedback } from '../../components/ui/ActionFeedback';
 import { AlmaLoader } from '../../components/ui/AlmaLoader';
+import { MvpPanels } from './mvp/MvpPanels';
 import { daysUntil, formatCOP, formatDateLong, formatDateTime, formatDateWithWeekday } from '../../lib/format';
 
 interface PackageOption {
@@ -120,7 +122,7 @@ const STUDENT_PROFILE_STATUS_TONE: Record<StudentProfileStatus, BadgeTone> = {
   INACTIVE: 'neutral',
 };
 
-type Tab = 'pendientes' | 'mostrador' | 'agenda' | 'salones';
+type Tab = 'academia' | 'pendientes' | 'mostrador' | 'agenda' | 'salones';
 
 function NewStudentForm({ onCreated }: { onCreated: () => void }) {
   const [open, setOpen] = useState(false);
@@ -250,7 +252,8 @@ function nextConsecutiveSuggestion(): string {
 }
 
 export function Gestion() {
-  const [tab, setTab] = useState<Tab>('pendientes');
+  // Pilot mode only serves the MVP routes (docs/09), so it opens on Academia.
+  const [tab, setTab] = useState<Tab>(APP_MODE === 'pilot' ? 'academia' : 'pendientes');
 
   // Who is operating this screen — no real auth in the demo, so Gestión
   // staff type their own name; it's what lands in the audit trail.
@@ -611,8 +614,9 @@ export function Gestion() {
         </label>
       </header>
 
-      <nav className="mt-6 inline-flex rounded-full border border-alma-border bg-alma-surface p-1">
+      <nav className="mt-6 inline-flex flex-wrap rounded-3xl border border-alma-border bg-alma-surface p-1">
         {([
+          ['academia', 'Academia'],
           ['pendientes', 'Pendientes'],
           ['mostrador', 'Mostrador'],
           ['agenda', 'Agenda y KPIs'],
@@ -631,6 +635,8 @@ export function Gestion() {
           </button>
         ))}
       </nav>
+
+      {tab === 'academia' && <MvpPanels />}
 
       {tab === 'pendientes' && (
         <div className="mt-8">

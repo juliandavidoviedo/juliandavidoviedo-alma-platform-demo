@@ -12,15 +12,19 @@ import { Classes } from './pages/classes/Classes';
 import { BlogList } from './pages/blog/BlogList';
 import { BlogPost } from './pages/blog/BlogPost';
 import { Events } from './pages/events/Events';
+import { Login } from './pages/login/Login';
+import { TeacherToday } from './pages/teacher/TeacherToday';
+import { StudentAccount } from './pages/student/StudentAccount';
+import { RequireRole } from './components/RequireRole';
 
 /**
  * The role-separated product moments plus the public marketing pages, one
  * shell. The catch-all redirect exists so there is no dead end in the demo:
  * any unknown path lands back on the landing page instead of Netlify's 404.
  *
- * The route separation here (/student, /gestion, /admin) is navigational
- * convenience only, same as `RoleSwitcher` — hidden navigation is not
- * authorization. Real role enforcement is a backend concern, not built yet.
+ * Role guards (`RequireRole`) redirect to /ingresar in pilot mode and pass
+ * through in demo mode. Hidden navigation is not authorization: the backend
+ * checks the session token's role on every action (docs/09 §4).
  */
 function App() {
   const [showSplash, setShowSplash] = useState(true);
@@ -36,10 +40,13 @@ function App() {
             <Route path="/blog" element={<BlogList />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/eventos" element={<Events />} />
-            <Route path="/admin" element={<DirectorDashboard />} />
-            <Route path="/gestion" element={<Gestion />} />
+            <Route path="/ingresar" element={<Login />} />
+            <Route path="/admin" element={<RequireRole roles={['STAFF']}><DirectorDashboard /></RequireRole>} />
+            <Route path="/gestion" element={<RequireRole roles={['STAFF']}><Gestion /></RequireRole>} />
+            <Route path="/teacher" element={<RequireRole roles={['TEACHER', 'STAFF']}><TeacherToday /></RequireRole>} />
             <Route path="/reception" element={<Navigate to="/gestion" replace />} />
-            <Route path="/student" element={<StudentHome />} />
+            <Route path="/student" element={<RequireRole roles={['STUDENT']}><StudentHome /></RequireRole>} />
+            <Route path="/student/cuenta" element={<RequireRole roles={['STUDENT']}><StudentAccount /></RequireRole>} />
             {/* /inscripcion is the old, non-persistent mock enrollment form — redirected so nobody's real
                 pilot registration is silently lost in the in-memory demo instead of /registro-estudiante. */}
             <Route path="/inscripcion" element={<Navigate to="/registro-estudiante" replace />} />
