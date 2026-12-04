@@ -52,6 +52,37 @@ import type {
   SellPackageResult,
   StudentSummary,
 } from './types';
+import type {
+  AccountItem,
+  AccountStatement,
+  AddDropInInput,
+  AddDropInResult,
+  AddMakeUpInput,
+  AddMakeUpResult,
+  CashReport,
+  ChangePinInput,
+  CompleteEnrollmentInput,
+  CompleteEnrollmentResult,
+  CreateSessionInput,
+  DateRange,
+  EnrollmentCandidate,
+  GenerateSessionsResult,
+  Group,
+  LoginInput,
+  LoginResult,
+  MarkAttendanceInput,
+  MarkNotGivenInput,
+  MarkNotGivenResult,
+  MarkPaidInput,
+  MarkPaidResult,
+  OverdueRow,
+  Plan,
+  SessionRoster,
+  SessionSummary,
+  VerifyResult,
+  VoidItemInput,
+} from './mvp-types';
+import { clearSession, getToken } from './session';
 
 const PROXY_PATH = '/.netlify/functions/api';
 
@@ -63,9 +94,11 @@ interface ProxyEnvelope<T> {
 
 /**
  * Every pilot call goes through here — one fetch shape, one error
- * normalization point. `token` is a placeholder for the session token a
- * future real-auth commit will attach; omitted for now since no pilot
- * commit in this iteration implements login (see PROJECT_CONTEXT.md).
+ * normalization point. The session token from `auth.login` (see
+ * `session.ts`) rides along as `token`; the proxy forwards it untouched and
+ * the backend validates it. The backend API key never reaches the browser.
+ * An `UNAUTHORIZED` answer clears the stored session so guarded routes send
+ * the user back to /ingresar.
  */
 async function callAction<T>(action: string, data: unknown = {}): Promise<T> {
   let res: Response;
@@ -73,7 +106,7 @@ async function callAction<T>(action: string, data: unknown = {}): Promise<T> {
     res = await fetch(PROXY_PATH, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, data }),
+      body: JSON.stringify({ action, token: getToken(), data }),
     });
   } catch {
     throw new Error('NETWORK_ERROR: no se pudo contactar el servidor. Revisa tu conexión.');
@@ -89,6 +122,7 @@ async function callAction<T>(action: string, data: unknown = {}): Promise<T> {
   if (!body.ok) {
     const code = body.error?.code ?? 'INTERNAL_ERROR';
     const message = body.error?.message ?? 'Ocurrió un error inesperado.';
+    if (code === 'UNAUTHORIZED') clearSession();
     throw new Error(`${code}: ${message}`);
   }
 
@@ -96,6 +130,46 @@ async function callAction<T>(action: string, data: unknown = {}): Promise<T> {
 }
 
 export const api = {
+  // ---- MVP launch surface (docs/09 §4 action names, §6 DTOs) ----
+  auth: {
+    login: (input: LoginInput) => callAction<LoginResult>('auth.login', input),
+    verify: () => callAction<VerifyResult>('auth.verify'),
+    changePin: (input: ChangePinInput) => callAction<{ ok: true }>('auth.changePin', input),
+  },
+
+  catalog: {
+    plans: () => callAction<Plan[]>('plans.list'),
+    groups: () => callAction<Group[]>('groups.list'),
+  },
+
+  enrollment: {
+    search: (documentNumber: string) => callAction<EnrollmentCandidate>('enrollment.search', { documentNumber }),
+    complete: (input: CompleteEnrollmentInput) =>
+      callAction<CompleteEnrollmentResult>('enrollment.complete', input),
+  },
+
+  account: {
+    statement: (studentId: string) => callAction<AccountStatement>('account.statement', { studentId }),
+    overdue: () => callAction<OverdueRow[]>('account.overdue'),
+    markPaid: (input: MarkPaidInput) => callAction<MarkPaidResult>('account.markPaid', input),
+    voidItem: (input: VoidItemInput) => callAction<AccountItem>('account.voidItem', input),
+    payments: (range: DateRange) => callAction<CashReport>('account.payments', range),
+  },
+
+  sessions: {
+    list: (range: DateRange) => callAction<SessionSummary[]>('sessions.list', range),
+    generate: (range: DateRange) => callAction<GenerateSessionsResult>('sessions.generate', range),
+    create: (input: CreateSessionInput) => callAction<SessionSummary>('sessions.create', input),
+    roster: (sessionId: string) => callAction<SessionRoster>('sessions.roster', { sessionId }),
+    addDropIn: (input: AddDropInInput) => callAction<AddDropInResult>('sessions.addDropIn', input),
+    addMakeUp: (input: AddMakeUpInput) => callAction<AddMakeUpResult>('sessions.addMakeUp', input),
+    markNotGiven: (input: MarkNotGivenInput) => callAction<MarkNotGivenResult>('sessions.markNotGiven', input),
+  },
+
+  attendance: {
+    mark: (input: MarkAttendanceInput) => callAction<SessionRoster>('attendance.mark', input),
+  },
+
   admin: {
     getDashboard: () => callAction<DirectorDashboard>('admin.dashboard'),
   },

@@ -53,6 +53,7 @@ import {
   ROOMS,
 } from './mock-data';
 import { getState, setState, type DemoState } from './store';
+import { mvpMockApi } from './mock-mvp';
 import type { DemoStudentRecord } from './mock-data';
 
 /** Simulated network latency, matching the ~400-900ms the real backend quotes in docs/03. */
@@ -766,6 +767,9 @@ async function callRegistrationFunction<T>(action: string, data: unknown = {}): 
 }
 
 export const api = {
+  // MVP launch surface (docs/09 §6): auth, catalog, enrollment, account, sessions, attendance.
+  ...mvpMockApi,
+
   admin: {
     async getDashboard(): Promise<DirectorDashboard> {
       await delay();
