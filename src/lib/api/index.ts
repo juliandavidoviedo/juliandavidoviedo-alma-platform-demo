@@ -23,6 +23,7 @@ export const APP_MODE: 'demo' | 'pilot' = import.meta.env.VITE_APP_MODE === 'pil
 export const api = APP_MODE === 'pilot' ? pilotApi : mockApi;
 
 export { useDemoState, resetState } from './store';
+export { useSession, getSession, saveSession, clearSession, hasRole, HOME_BY_ROLE } from './session';
 export { JULIAN, ROOMS, DEMO_TODAY } from './mock-data';
 export { REGISTRATION_POLICY_VERSION } from './registration-policy';
 export {
