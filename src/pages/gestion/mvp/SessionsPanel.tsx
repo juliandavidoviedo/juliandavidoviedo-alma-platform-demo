@@ -383,7 +383,9 @@ function MakeUpForm({ roster, onRoster }: { roster: SessionRoster; onRoster: (r:
               {planValid && m
                 ? `Plan vigente el ${formatDateLong(date)} (hasta ${formatDateLong(m.endsOn)}).`
                 : m
-                  ? `Su plan no está vigente el ${formatDateLong(date)} (venció o vence el ${formatDateLong(m.endsOn)}).`
+                  ? m.endsOn < date
+                    ? `Su plan vence el ${formatDateLong(m.endsOn)}, antes de esta clase: no aplica reposición.`
+                    : `Su plan no cubre el ${formatDateLong(date)}: no aplica reposición.`
                   : 'No tiene plan: no aplica reposición.'}
             </li>
             <li className={hasRoom ? 'text-[#8fd18f]' : 'text-[#e4a3ab]'}>

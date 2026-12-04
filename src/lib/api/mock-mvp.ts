@@ -213,6 +213,8 @@ function seed(): MvpState {
       { studentId: 'EST-008', personId: 'PER-008', documentNumber: '1000000008', fullName: 'Tomás Herrera', phone: '3000000108', status: 'INACTIVE', isMinor: false, hasPrivacyConsent: true },
       { studentId: 'EST-009', personId: 'PER-009', documentNumber: '1000000009', fullName: 'Daniela Vélez', phone: '3000000109', status: 'ACTIVE', isMinor: false, hasPrivacyConsent: true },
       { studentId: 'EST-010', personId: 'PER-010', documentNumber: '1000000010', fullName: 'Felipe Arango', phone: '3000000110', status: 'ACTIVE', isMinor: false, hasPrivacyConsent: true },
+      { studentId: 'EST-011', personId: 'PER-011', documentNumber: '1000000011', fullName: 'Isabel Duque', phone: '3000000111', status: 'ACTIVE', isMinor: false, hasPrivacyConsent: true },
+      { studentId: 'EST-012', personId: 'PER-012', documentNumber: '1000000012', fullName: 'Samuel Rendón', phone: '3000000112', status: 'ACTIVE', isMinor: false, hasPrivacyConsent: true },
     ],
     memberships: [],
     items: [],
@@ -223,7 +225,7 @@ function seed(): MvpState {
     seq: 0,
   };
 
-  // studentId, planId, groupId, startsOn offset, classes already used, next fee paid?
+  // studentId, planId, groupId, startsOn offset (days from today), classes already used
   const seedMemberships: [string, string, string, number, number][] = [
     ['EST-001', 'PLAN-8', 'GRP-01', -10, 3],
     ['EST-002', 'PLAN-MENSUAL', 'GRP-01', -35, 0],
@@ -233,6 +235,8 @@ function seed(): MvpState {
     ['EST-008', 'PLAN-8', 'GRP-04', -70, 6],
     ['EST-009', 'PLAN-MENSUAL', 'GRP-06', 0, 0],
     ['EST-010', 'PLAN-8', 'GRP-06', -3, 1],
+    ['EST-011', 'PLAN-MENSUAL', 'GRP-05', -12, 0],
+    ['EST-012', 'PLAN-4', 'GRP-05', -2, 1],
   ];
   for (const [studentId, planId, groupId, offset, used] of seedMemberships) {
     const plan = state.plans.find((p) => p.planId === planId)!;
